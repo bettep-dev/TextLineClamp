@@ -1,33 +1,36 @@
 import {
-  Input,
+  Inject,
   Component,
-  Directive,
   OnChanges,
   ViewChild,
   ElementRef,
+  PLATFORM_ID,
   AfterViewInit,
-  ChangeDetectorRef
+  ChangeDetectorRef,
 } from '@angular/core'
+import {
+  FormsModule
+} from '@angular/forms'
+import {
+  CommonModule,
+  isPlatformBrowser
+} from '@angular/common'
 
-@Directive( {
-  selector: '[text] [clamp] [buttonName] [buttonColor]'
-} )
-export class TextLineClampDirective {
-
-  public onChange: any = () => {}
-  public onTouched: any = () => {}
-
-  @Input () public text ? : string
-  @Input () public clamp: number = 2
-
-  @Input () public buttonName: string = '...More'
-  @Input () public buttonColor: string = '#999999'
-}
+import {
+  TextLineClampDirective
+} from './text-line-clamp.directive'
 
 @Component( {
+
+  imports: [
+
+    FormsModule,
+    CommonModule,
+  ],
+  standalone: true,
   selector: 'text-line-clamp',
-  templateUrl: './text-line-clamp.component.html',
-  styleUrls: [ './text-line-clamp.component.scss' ]
+  templateUrl: './text-line-clamp.html',
+  styleUrls: [ './text-line-clamp.scss' ],
 } )
 export class TextLineClampComponent extends TextLineClampDirective implements OnChanges, AfterViewInit {
 
@@ -40,14 +43,41 @@ export class TextLineClampComponent extends TextLineClampDirective implements On
   private expand: boolean = false
   private context: any
 
-  constructor( private cdr: ChangeDetectorRef ) {
+  constructor(
+
+    @Inject( PLATFORM_ID ) private platformId: Object,
+
+    private cdr: ChangeDetectorRef ) {
 
     super()
-
-    this.context = document.createElement( 'canvas' ).getContext( '2d' ) !
   }
 
-  ngOnLoad(): void {
+  ngOnChanges(): void {
+
+    if ( !isPlatformBrowser( this.platformId ) ) return
+
+    if ( this.el ) this.setLine()
+  }
+
+  ngAfterViewInit(): void {
+
+    if ( !isPlatformBrowser( this.platformId ) ) return
+
+    this.context = document.createElement( 'canvas' ).getContext( '2d' ) !;
+
+    let style = window.getComputedStyle( this.el.nativeElement.parentElement )
+
+    this.context.letterSpacing = style.letterSpacing
+
+    this.context.font = `${ style.fontWeight } ${ style.fontSize } ${ style.fontFamily }`
+
+    this.cdr.detectChanges()
+
+    setTimeout( () => this.setLine() )
+  }
+
+  /* Set */
+  setLine(): void {
 
     this.char = []
 
@@ -82,25 +112,6 @@ export class TextLineClampComponent extends TextLineClampDirective implements On
     this.cdr.detectChanges()
   }
 
-  ngOnChanges(): void {
-
-    if ( this.el ) this.ngOnLoad()
-  }
-
-  ngAfterViewInit(): void {
-
-    let style = window.getComputedStyle( this.el.nativeElement.parentElement )
-
-    this.context.letterSpacing = style.letterSpacing
-
-    this.context.font = `${ style.fontWeight } ${ style.fontSize } ${ style.fontFamily }`
-
-    this.cdr.detectChanges()
-
-    setTimeout( () => this.ngOnLoad() )
-  }
-
-  /* Set */
   setSlice( split: Array < string > , actual: number, rect: any, button: any ): number {
 
     while ( split.length ) {

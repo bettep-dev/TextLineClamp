@@ -18,34 +18,32 @@ npm install --save text-line-clamp
 
 ## Usage
 
-Import into your @NgModule.
 ```typescript
-import { NgModule } from '@angular/core'
-import { FormsModule } from '@angular/forms'
-import { TextLineClampModule } from 'text-line-clamp'
+import {
+  FormsModule
+} from '@angular/forms'
+import {
+  CommonModule
+} from '@angular/common'
 
-@NgModule({
+import {
+  TextLineClampModule or TextLineClampComponent
+} from 'text-line-clamp'
+
+@Component( {
 
   imports: [
 
     FormsModule,
-    TextLineClampModule
+    CommonModule,
+
+    TextLineClampModule or TextLineClampComponent
   ],
-  declarations: []
-})
-export class MyModule {}
-```
-
-<br><br>
-
-Then, using your component.
-```typescript
-@Component( {
-
-  selector: 'app',
+  standalone: true,
+  selector: 'app-my-component',
   template: '<text-line-clamp [text]="text" [clamp]="2" [buttonName]="\'...More\'" [buttonColor]="\'#999\'"></text-line-clamp>'
 } )
-export class AppComponent {
+export class MyComponent {
 
   public text: string = 'Please enter the text content.'
 }
@@ -66,6 +64,7 @@ export class AppComponent {
 
 `1.0.0` : Initial release.
 `1.0.1` : Changed from word wrapping to character wrapping.
+`1.0.2` : Standalone / SSR compatible.
 
 <br><br>
 

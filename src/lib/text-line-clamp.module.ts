@@ -10,17 +10,16 @@ import {
 
 import {
   TextLineClampComponent
-} from './text-line-clamp.component'
+} from './text-line-clamp'
 
 @NgModule( {
-  declarations: [
 
-    TextLineClampComponent
-  ],
   imports: [
 
     FormsModule,
     CommonModule,
+
+    TextLineClampComponent
   ],
   exports: [
 

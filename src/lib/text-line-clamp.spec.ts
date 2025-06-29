@@ -5,7 +5,7 @@ import {
 
 import {
   TextLineClampComponent
-} from './text-line-clamp.component'
+} from './text-line-clamp'
 
 describe( 'TextLineClampComponent', () => {
   let component: TextLineClampComponent
