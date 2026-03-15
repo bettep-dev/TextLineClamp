@@ -3,4 +3,3 @@
  */
 
 export * from './lib/text-line-clamp'
-export * from './lib/text-line-clamp.module'

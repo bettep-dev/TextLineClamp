@@ -1,79 +1,103 @@
-## TextLineClamp Angular Library.
+# TextLineClamp
 
-A library that displays the last text with a Show More button attached when the number of lines to be printed is exceeded.
+[![npm version](https://img.shields.io/npm/v/text-line-clamp.svg)](https://www.npmjs.com/package/text-line-clamp)
+[![license](https://img.shields.io/npm/l/text-line-clamp.svg)](https://github.com/Hongdaesik/TextLineClamp/blob/master/LICENSE)
+[![Angular](https://img.shields.io/badge/Angular-21+-dd0031.svg)](https://angular.dev)
 
-You can check out the demo <a href="https://bettep.org/text-line-clamp">here</a>.
+A lightweight Angular library that truncates text to a specified number of lines and renders a "Show More" toggle button. Uses Canvas 2D text measurement for pixel-accurate line breaking.
 
-![Excute](https://raw.githubusercontent.com/Hongdaesik/TextLineClamp/master/DEMO.gif)
+[Live Demo](https://bettep.org/text-line-clamp)
 
-<br><br>
+![Demo](https://raw.githubusercontent.com/Hongdaesik/TextLineClamp/master/DEMO.gif)
+
+---
 
 ## Installation
 
 ```bash
-npm install --save text-line-clamp
+npm install text-line-clamp
 ```
 
-<br><br>
+---
 
-## Usage
+## Quick Start
 
 ```typescript
-import {
-  FormsModule
-} from '@angular/forms'
-import {
-  CommonModule
-} from '@angular/common'
+import { Component } from '@angular/core'
+import { TextLineClampComponent } from 'text-line-clamp'
 
-import {
-  TextLineClampModule or TextLineClampComponent
-} from 'text-line-clamp'
-
-@Component( {
-
-  imports: [
-
-    FormsModule,
-    CommonModule,
-
-    TextLineClampModule or TextLineClampComponent
-  ],
-  standalone: true,
-  selector: 'app-my-component',
-  template: '<text-line-clamp [text]="text" [clamp]="2" [buttonName]="\'...More\'" [buttonColor]="\'#999\'"></text-line-clamp>'
-} )
-export class MyComponent {
-
-  public text: string = 'Please enter the text content.'
+@Component({
+  selector: 'app-example',
+  imports: [TextLineClampComponent],
+  template: `
+    <text-line-clamp
+      [text]="content"
+      [clamp]="3"
+    />
+  `
+})
+export class ExampleComponent {
+  content = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.'
 }
 ```
 
-<br><br>
+---
 
-## Parameter
-|Name|Type|Description|Default|
-|---|---|---|---|
-|[clamp]|number|Number of line breaks to show the Show More button|2|
-|[buttonName]|string|Show more button title|...More|
-|[buttonColor]|string|Show more button color|#999|
+## API
 
-<br><br>
+### Inputs
 
-## Change Log
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `[text]` | `string` | `undefined` | The text content to display. |
+| `[clamp]` | `number` | `2` | Maximum number of visible lines before truncation. |
+| `[buttonName]` | `string` | `'...More'` | Label for the expand/collapse toggle button. |
+| `[buttonColor]` | `string` | `'#999999'` | Color of the toggle button text. |
 
-`1.0.0` : Initial release.
-`1.0.1` : Changed from word wrapping to character wrapping.
-`1.0.2` : Standalone / SSR compatible.
+---
 
-<br><br>
+## Advanced Usage
+
+```typescript
+@Component({
+  selector: 'app-custom',
+  imports: [TextLineClampComponent],
+  template: `
+    <text-line-clamp
+      [text]="article"
+      [clamp]="4"
+      [buttonName]="'Read more'"
+      [buttonColor]="'#6366f1'"
+    />
+  `,
+  styles: [`
+    text-line-clamp {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #374151;
+    }
+  `]
+})
+export class CustomComponent {
+  article = `Long article text goes here...`
+}
+```
+
+> The component inherits `font-size`, `font-weight`, `font-family`, and `letter-spacing` from its parent element for accurate text measurement.
+
+---
+
+## Changelog
+
+| Version | Description |
+|---------|-------------|
+| `1.0.3` | Angular 21 upgrade. Signal inputs, `inject()`, `effect()` migration. |
+| `1.0.2` | Standalone / SSR compatible. |
+| `1.0.1` | Changed from word wrapping to character wrapping. |
+| `1.0.0` | Initial release. |
+
+---
 
 ## License
 
-MIT
-
-<br><br>
-
-## Other programs
-
-<https://bettep.org>
+[MIT](https://opensource.org/licenses/MIT) &copy; [HONG DAESIK](https://bettep.org)
