@@ -1,20 +1,15 @@
 import {
-  Inject,
+  effect,
+  inject,
   Component,
-  OnChanges,
-  ViewChild,
+  viewChild,
   ElementRef,
+  untracked,
   PLATFORM_ID,
   AfterViewInit,
   ChangeDetectorRef,
 } from '@angular/core'
-import {
-  FormsModule
-} from '@angular/forms'
-import {
-  CommonModule,
-  isPlatformBrowser
-} from '@angular/common'
+import { isPlatformBrowser } from '@angular/common';
 
 import {
   TextLineClampDirective
@@ -22,19 +17,13 @@ import {
 
 @Component( {
 
-  imports: [
-
-    FormsModule,
-    CommonModule,
-  ],
-  standalone: true,
   selector: 'text-line-clamp',
   templateUrl: './text-line-clamp.html',
   styleUrls: [ './text-line-clamp.scss' ],
 } )
-export class TextLineClampComponent extends TextLineClampDirective implements OnChanges, AfterViewInit {
+export class TextLineClampComponent extends TextLineClampDirective implements AfterViewInit {
 
-  @ViewChild( 'section' ) el!: ElementRef;
+  el = viewChild<ElementRef>( 'section' );
 
   public truncate: string = ''
 
@@ -43,21 +32,17 @@ export class TextLineClampComponent extends TextLineClampDirective implements On
   private expand: boolean = false
   private context: any
 
-  constructor(
+  private platformId = inject( PLATFORM_ID )
+  private cdr = inject( ChangeDetectorRef )
 
-    @Inject( PLATFORM_ID ) private platformId: Object,
-
-    private cdr: ChangeDetectorRef ) {
-
-    super()
-  }
-
-  ngOnChanges(): void {
-
+  private textEffect = effect( () => {
+    this.text()
+    this.clamp()
     if ( !isPlatformBrowser( this.platformId ) ) return
-
-    if ( this.el ) this.setLine()
-  }
+    if ( !this.context ) return
+    if ( !this.el() ) return
+    untracked( () => this.setLine() )
+  } )
 
   ngAfterViewInit(): void {
 
@@ -65,7 +50,7 @@ export class TextLineClampComponent extends TextLineClampDirective implements On
 
     this.context = document.createElement( 'canvas' ).getContext( '2d' ) !;
 
-    let style = window.getComputedStyle( this.el.nativeElement.parentElement )
+    let style = window.getComputedStyle( this.el()!.nativeElement.parentElement )
 
     this.context.letterSpacing = style.letterSpacing
 
@@ -88,18 +73,18 @@ export class TextLineClampComponent extends TextLineClampDirective implements On
     this.truncate = ''
 
     /* Separate line break characters. */
-    var char = this.text?.split( /\n/g ) || []
+    var char = this.text()?.split( /\n/g ) || []
 
-    let rect: any = this.el.nativeElement.getBoundingClientRect()
+    let rect: any = this.el()!.nativeElement.getBoundingClientRect()
 
-    let button = this.context.measureText( this.buttonName )
+    let button = this.context.measureText( this.buttonName() )
 
     while ( char.length ) {
 
       /* Tree-shaped string slicing */
       this.setSlice( [ char.shift() ! ], rect.width, rect, button )
 
-      if ( ++this.line < this.clamp ) {
+      if ( ++this.line < this.clamp() ) {
 
         /* Merge line break characters. */
         if ( char.length ) this.char.push( '\n' )
@@ -125,13 +110,14 @@ export class TextLineClampComponent extends TextLineClampDirective implements On
       let measure = this.context.measureText( text )
 
       /* If it is the last line, add more text and calculate */
-      if ( actual < measure.width + ( this.line < this.clamp - 1 ? 0 : button.width ) ) {
+      if ( actual < measure.width + ( this.line < this.clamp() - 1 ? 0 : button.width ) ) {
 
-        if ( text.length > 1 ) actual = this.setSlice( [ text.substring( 0, half ), text.substring( half, text.length ) ], actual, rect, button )
+        if ( text.length > 1 ) {
+          actual = this.setSlice( [ text.substring( 0, half ), text.substring( half, text.length ) ], actual, rect, button )
+          if ( this.line >= this.clamp() ) break
+        } else {
 
-        else {
-
-          if ( ++this.line < this.clamp ) {
+          if ( ++this.line < this.clamp() ) {
 
             actual = rect.width - measure.width
 
@@ -157,17 +143,19 @@ export class TextLineClampComponent extends TextLineClampDirective implements On
   /* Get */
   get button(): boolean {
 
-    return !this.expand && this.line > this.clamp - 1
+    return !this.expand && this.line > this.clamp() - 1
   }
 
   get content(): string {
 
-    return ( this.expand ? this.text : this.truncate ) || ''
+    return ( this.expand ? this.text() : this.truncate ) || ''
   }
 
   /* Action */
   onMore(): void {
 
     this.expand = !this.expand
+
+    this.cdr.detectChanges()
   }
 }
